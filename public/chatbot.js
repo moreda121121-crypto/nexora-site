@@ -1,5 +1,5 @@
 (function(){
-var WA="201004483199",SITE="NEXORA";
+var WA="201004483199",SITE="NEXORA",AI_URL="";
 var $=function(s,r){return (r||document).querySelector(s)};
 function norm(t){return String(t||"").toLowerCase().replace(/[\u064B-\u0652\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/ؤ/g,"و").replace(/ئ/g,"ي").replace(/[^\u0600-\u06FFa-z0-9\s]/g," ").replace(/\s+/g," ").trim()}
 function isAr(t){return /[\u0600-\u06FF]/.test(t)}
@@ -39,8 +39,8 @@ var K=[
  en:"We connect your website or system to payment, messaging, accounting and other services through APIs.",
  ar:"بنربط موقعك أو نظامك بخدمات الدفع والمراسلة والمحاسبة وغيرها عن طريق الـAPI."},
 {id:"projects",k:["projects","portfolio","examples","clients","previous work","work samples","مشاريع","مشاريعكم","اعمالكم","اعمال","نماذج","عملاء","امثله","شغلكم","سابقه اعمال"],
- en:"Some of our live projects:\n• Dr. Aya Hussein Veterinary Clinic (website + mobile app): https://drayaclinic.web.app\n• Jeep & American Car Service (website): https://ibrahim-abdo-jeep.web.app\n• Ibrahim Abdo Auto Service (desktop + web CRM + mobile app): https://ibrahim-abdo-auto.web.app",
- ar:"من مشاريعنا الشغالة:\n• عيادة د. آية حسين البيطرية (موقع + تطبيق): https://drayaclinic.web.app\n• خدمة سيارات الجيب والأمريكي (موقع): https://ibrahim-abdo-jeep.web.app\n• ورشة إبراهيم عبده (ديسكتوب + CRM ويب + تطبيق موبايل): https://ibrahim-abdo-auto.web.app"},
+ en:"Some of our work:\n• Jeep & American Car Service (website): https://ibrahim-abdo-jeep.web.app\n• Aurelia Clinic (website): https://aurelia-clinic.web.app\n• Dr. Aya Hussein Veterinary Clinic (website + mobile app): https://drayaclinic.web.app\n• Egypt Tourists (travel booking platform) and its CRM\n• VIBES streetwear store and its CRM\n• Ibrahim Abdo Auto Service (desktop + web CRM + mobile app)\nThe full list with previews is in the Our Clients section.",
+ ar:"من شغلنا:\n• خدمة سيارات الجيب والأمريكي (موقع): https://ibrahim-abdo-jeep.web.app\n• Aurelia Clinic (موقع): https://aurelia-clinic.web.app\n• عيادة د. آية حسين البيطرية (موقع + تطبيق): https://drayaclinic.web.app\n• Egypt Tourists (منصة حجز رحلات) ونظام الـ CRM بتاعها\n• متجر VIBES للملابس ونظام الـ CRM بتاعه\n• ورشة إبراهيم عبده (ديسكتوب + CRM ويب + تطبيق موبايل)\nالقائمة الكاملة مع المعاينات في قسم Our Clients."},
 {id:"price",k:["price","cost","how much","pricing","quote","budget","package","سعر","اسعار","كام","بكام","تكلفه","تكلفة","ميزانيه","عرض سعر","باقه","باقات","كم"],
  en:"Pricing depends on what you need (pages, features, integrations), so we quote per project. Send me your request and the team will reply on WhatsApp with a quote.",
  ar:"السعر بيختلف حسب اللي محتاجه (صفحات ومميزات وربط)، فبنقدّم عرض سعر لكل مشروع. ابعتلي طلبك والفريق هيرد عليك على واتساب بعرض السعر.",
@@ -71,7 +71,7 @@ var K=[
 ];
 var LEAD_WORDS=["request","order","start","start project","i want","i need","need a","build me","quote","hire","اطلب","طلب","عايز","عاوز","محتاج","اريد","ابدا","ابدأ","نبدا","اعملي","اعمللي","ابغى"];
 K.forEach(function(i){i.n=i.k.map(norm)});
-var L=norm; var state={lang:"en",mode:"",lead:{},hist:[]};
+var L=norm; var state={lang:"en",mode:"",lead:{},hist:[],msgs:[]};
 var T={
  en:{ph:"Type your message...",hello:K[0].en,chips:["Services","Projects","Get a quote","Contact"],ask_name:"Great, let's prepare your request. What's your name?",ask_type:"Nice to meet you, {n}. What do you need?",types:["Website","E-commerce store","Mobile app","Clinic system","Workshop system","Travel agency system","CRM","Other"],ask_det:"Tell me a bit about your project (what it should do, your business, any deadline).",done:"Your request is ready. Tap the button to send it to the NEXORA team on WhatsApp. They will reply to you there.",send:"Send to NEXORA on WhatsApp",fb:"I'm not sure I got that. I can help with our services, projects, pricing, timelines or contact. Or send your request to the team on WhatsApp.",fbc:["Services","Projects","Get a quote","Talk to the team"],reset:"Restart",quote:"Get a quote",talk:"Talk to the team",waTitle:"Hello NEXORA, I'm {n}.\nI'm interested in: {t}\nDetails: {d}"},
  ar:{ph:"اكتب رسالتك...",hello:K[0].ar,chips:["الخدمات","المشاريع","اطلب عرض سعر","تواصل معنا"],ask_name:"تمام، نجهز طلبك. اسمك إيه؟",ask_type:"أهلاً {n}. محتاج إيه؟",types:["موقع","متجر إلكتروني","تطبيق موبايل","نظام عيادة","نظام ورشة","نظام شركة سياحة","CRM","حاجة تانية"],ask_det:"احكيلي شوية عن مشروعك (المطلوب منه إيه، نوع شغلك، أي ميعاد).",done:"طلبك جاهز. اضغط الزر لإرساله لفريق NEXORA على واتساب وهيردوا عليك هناك.",send:"ابعت لـ NEXORA على واتساب",fb:"مش متأكد فهمتك. أقدر أساعدك في الخدمات والمشاريع والأسعار والمواعيد والتواصل. أو ابعت طلبك للفريق على واتساب.",fbc:["الخدمات","المشاريع","اطلب عرض سعر","كلم الفريق"],reset:"ابدأ من جديد",quote:"اطلب عرض سعر",talk:"كلم الفريق",waTitle:"أهلاً NEXORA، أنا {n}.\nمهتم بـ: {t}\nالتفاصيل: {d}"}};
@@ -94,6 +94,10 @@ function startLead(){state.mode="name";say(tr().ask_name)}
 function mainChips(){chips(tr().chips,function(x){handle(x,true)})}
 function finishLead(){var l=state.lead,txt=tr().waTitle.replace("{n}",l.name).replace("{t}",l.type).replace("{d}",l.det);state.mode="";say(tr().done,function(){waBtn(txt,tr().send)},500)}
 function match(m){var best=null,bs=0,q=" "+L(m)+" ";K.forEach(function(it){var s=0;it.n.forEach(function(k){if(!k)return;var hit=k.length<=3?q.indexOf(" "+k+" ")>-1:q.indexOf(k)>-1;if(hit)s+=k.length+(q.indexOf(" "+k+" ")>-1?2:0)});if(s>bs){bs=s;best=it}});return bs>=3?best:null}
+function askAI(m){var ty=document.createElement("div");ty.className="nxt";ty.innerHTML="<i></i><i></i><i></i>";log.appendChild(ty);log.scrollTop=log.scrollHeight;state.msgs.push({role:"user",content:m});var done=false;
+ function fb(){if(done)return;done=true;ty.remove();state.msgs.pop();var it=match(m);if(it){var txt=it[state.lang]||it.en;add(txt,"b");state.msgs.push({role:"user",content:m},{role:"assistant",content:txt})}else{say(tr().fb,function(){chips(tr().fbc,function(x){handle(x,true)})})}}
+ var to=setTimeout(fb,20000);
+ fetch(AI_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:state.msgs.slice(-10)})}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){clearTimeout(to);if(done)return;if(!d||!d.reply)throw 0;done=true;ty.remove();var t=String(d.reply),q=/\[\[QUOTE\]\]/.test(t),w=/\[\[WA\]\]/.test(t);t=t.replace(/\[\[(QUOTE|WA)\]\]/g,"").trim();state.msgs.push({role:"assistant",content:t});add(t,"b");if(q)chips([tr().quote],function(){startLead()});if(w)waBtn(waLinkText(),state.lang=="ar"?"افتح واتساب":"Open WhatsApp")}).catch(function(){clearTimeout(to);fb()})}
 function handle(m,fromChip){m=m.trim();if(!m)return;add(m,"u");state.hist.push(m);
  var ar=isAr(m);if(/[a-z]{2,}/i.test(m)||ar){var nl=ar?"ar":"en";if(nl!=state.lang)setLang(nl)}
  if(state.mode=="name"){state.lead.name=m.slice(0,60);state.mode="type";say(tr().ask_type.replace("{n}",state.lead.name),function(){chips(tr().types,function(x){state.lead.type=x;state.mode="det";add(x,"u");say(tr().ask_det)})});return}
@@ -101,6 +105,7 @@ function handle(m,fromChip){m=m.trim();if(!m)return;add(m,"u");state.hist.push(m
  if(state.mode=="det"){state.lead.det=m.slice(0,300);finishLead();return}
  var lc=chipMap[L(m)]||chipMap[m.toLowerCase()];var q=L(m);
  if(q==L(tr().quote)||q==L(tr().talk)||/^(get a quote|talk to the team)$/.test(q)||q=="اطلب عرض سعر"||q=="كلم الفريق"){startLead();return}
+ if(AI_URL&&!lc&&!fromChip){askAI(m);return}
  var it=lc?K.filter(function(x){return x.id==lc})[0]:match(m);
  if(!it){var isLead=LEAD_WORDS.some(function(w){return q.indexOf(L(w))>-1});if(isLead){startLead();return}say(tr().fb,function(){chips(tr().fbc,function(x){handle(x,true)})});return}
  var txt=it[state.lang]||it.en;
