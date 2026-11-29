@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>NEXORA admin</title>
+<link rel="icon" href="/icon-32.png">
+<style>*{box-sizing:border-box}body{margin:0;background:#07052a;color:#f1ecff;font:14px/1.5 system-ui,Segoe UI,Arial,sans-serif;min-height:100vh}
+.w{max-width:980px;margin:0 auto;padding:28px 18px 80px}h1{font-size:20px;letter-spacing:2px;margin:0 0 4px}.sub{color:#b9aee0;margin-bottom:22px}
+.box{border:1px solid rgba(255,255,255,.1);border-radius:18px;background:rgba(255,255,255,.04);padding:20px;margin-bottom:18px}
+label{display:block;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#a678ff;margin:12px 0 5px}
+input,textarea{width:100%;background:#120c3d;border:1px solid rgba(255,255,255,.14);color:#fff;border-radius:10px;padding:10px 12px;font:inherit}
+textarea{min-height:96px;resize:vertical}button{background:linear-gradient(90deg,#7c3aed,#a78bfa);color:#120a35;border:0;border-radius:999px;padding:11px 24px;font-weight:700;cursor:pointer;font:inherit;font-weight:700}
+button.g{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.25)}.row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}@media(max-width:800px){.row{grid-template-columns:1fr}}
+#msg{margin-top:12px;min-height:20px}.ok{color:#7ee2a8}.er{color:#ff8e8e}.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}</style></head><body><div class="w">
+<div class="top"><div><h1>NEXORA ADMIN</h1><div class="sub">Edit the Packages section of the website</div></div><button class="g" id="out" style="display:none">Sign out</button></div>
+<div class="box" id="login"><label>Email</label><input id="em" type="email" autocomplete="username"><label>Password</label><input id="pw" type="password" autocomplete="current-password"><div style="margin-top:16px"><button id="go">Sign in</button></div><div id="lm" class="er"></div></div>
+<div id="ed" style="display:none"><div class="box"><label>Section title</label><input id="title"><label>Intro text</label><textarea id="lead" style="min-height:60px"></textarea></div><div class="row" id="pk"></div>
+<div style="margin-top:18px"><button id="save">Save changes</button> <button class="g" id="reset">Reload</button><div id="msg"></div></div></div></div>
+<script>
+var K="AIzaSyA_miSNVZnqnaDi_8GwBNRZzEp-AlDncz8",P="drayaclinic",DOC="https://firestore.googleapis.com/v1/projects/"+P+"/databases/(default)/documents/nexora_site/packages";
+var tok=null,ref=null,$=function(i){return document.getElementById(i)};
+var DEF={title:"Pick the package that fits your business",lead:"Three starting points. Each one is built, hosted and delivered by NEXORA. Open the live example to see the level you get.",packages:[
+{name:"Starter",desc:"A clean one-page or short website for a small business.",price:"Price: to be set",features:["Up to 5 sections","Mobile and desktop responsive","Smooth reveal animation","Free hosting, live link"],demo:"Ora Cakes",url:"https://ora-cakes-nexora.web.app"},
+{name:"Business",desc:"A full website with an admin to edit content and receive enquiries.",price:"Price: to be set",features:["Multi-page site","Admin dashboard","Booking or order form","Bilingual EN / AR on request"],demo:"Nour Dental Studio",url:"https://nour-dental-nexora.web.app"},
+{name:"Premium",desc:"A cinematic brand or store site with scroll-driven video-style animation.",price:"Price: to be set",features:["Scroll-scrubbed hero animation","Shop with cart and checkout","Admin with image uploads","Priority support"],demo:"Nocturne Perfumes",url:"https://nocturne-nexora.web.app"}]};
+function e(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function render(d){$("title").value=d.title||"";$("lead").value=d.lead||"";$("pk").innerHTML=d.packages.map(function(p,i){return'<div class="box"><b>Package '+(i+1)+'</b><label>Name</label><input data-i="'+i+'" data-k="name" value="'+e(p.name)+'"><label>Description</label><textarea data-i="'+i+'" data-k="desc" style="min-height:70px">'+e(p.desc)+'</textarea><label>Price (shown as written)</label><input data-i="'+i+'" data-k="price" value="'+e(p.price)+'"><label>Features (one per line)</label><textarea data-i="'+i+'" data-k="features">'+e((p.features||[]).join("\n"))+'</textarea><label>Example site name</label><input data-i="'+i+'" data-k="demo" value="'+e(p.demo)+'"><label>Example site link</label><input data-i="'+i+'" data-k="url" value="'+e(p.url)+'"></div>'}).join("")}
+function load(){return fetch(DOC+"?key="+K).then(function(r){return r.ok?r.json():null}).then(function(d){var j=DEF;try{if(d&&d.fields&&d.fields.data)j=JSON.parse(d.fields.data.stringValue)}catch(x){}render(j)})}
+function show(){$("login").style.display="none";$("ed").style.display="block";$("out").style.display="";load()}
+function auth(body,url){return fetch("https://identitytoolkit.googleapis.com/v1/"+url+"?key="+K,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){return r.json()})}
+function ok(d){tok=d.idToken;ref=d.refreshToken;sessionStorage.setItem("nx_rt",ref);show()}
+$("go").onclick=function(){$("lm").textContent="";auth({email:$("em").value.trim(),password:$("pw").value,returnSecureToken:true},"accounts:signInWithPassword").then(function(d){if(d.idToken)ok(d);else $("lm").textContent="Sign in failed: "+((d.error&&d.error.message)||"error")})};
+$("pw").onkeydown=function(ev){if(ev.key=="Enter")$("go").click()};
+$("out").onclick=function(){sessionStorage.removeItem("nx_rt");location.reload()};
+$("reset").onclick=function(){load();$("msg").textContent=""};
+function refresh(){return fetch("https://securetoken.googleapis.com/v1/token?key="+K,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(ref)}).then(function(r){return r.json()}).then(function(d){if(d.id_token){tok=d.id_token;return true}return false})}
+$("save").onclick=function(){var j={title:$("title").value,lead:$("lead").value,packages:[]};
+ document.querySelectorAll("#pk [data-k]").forEach(function(x){var i=+x.dataset.i;j.packages[i]=j.packages[i]||{};j.packages[i][x.dataset.k]=x.dataset.k=="features"?x.value.split("\n").map(function(s){return s.trim()}).filter(Boolean):x.value});
+ function put(){return fetch(DOC+"?key="+K,{method:"PATCH",headers:{"Authorization":"Bearer "+tok,"Content-Type":"application/json"},body:JSON.stringify({fields:{data:{stringValue:JSON.stringify(j)}}})})}
+ $("msg").className="";$("msg").textContent="Saving...";
+ put().then(function(r){if(r.status==401)return refresh().then(put);return r}).then(function(r){if(r.ok){$("msg").className="ok";$("msg").textContent="Saved. The website shows the new packages now."}else{$("msg").className="er";$("msg").textContent="Could not save (status "+r.status+"). Sign in with the admin account."}})};
+var s=sessionStorage.getItem("nx_rt");if(s){ref=s;refresh().then(function(o){if(o)show();else sessionStorage.removeItem("nx_rt")})}
+</script></body></html>
